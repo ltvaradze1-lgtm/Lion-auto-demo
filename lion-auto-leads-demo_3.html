@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lion Auto — ლიდების დემო</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,'Segoe UI',Roboto,'Noto Sans Georgian','Sylfaen',sans-serif;color:#111827;background:#f6f7f9;font-size:14px}
+button{font-family:inherit}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:216px;background:#0e1118;color:#8b93a7;display:flex;flex-direction:column;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:10px;padding:18px 16px 14px;color:#fff;font-weight:700;font-size:15px}
+.logo-mark{width:28px;height:28px;border-radius:8px;background:#2563eb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0}
+.org{margin:0 12px 14px;background:#181c26;border-radius:10px;padding:10px 12px}
+.org b{color:#e5e7eb;font-size:13px;display:block}
+.org span{font-size:11px;color:#6b7280}
+.nav{flex:1;padding:4px 8px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#8b93a7;font-size:13.5px;text-decoration:none;cursor:default}
+.nav a svg{width:16px;height:16px;flex-shrink:0}
+.nav a.active{background:rgba(37,99,235,.2);color:#fff}
+.nav a:not(.active):hover{background:rgba(255,255,255,.05)}
+.side-foot{padding:12px 16px;font-size:11px;color:#4b5563;border-top:1px solid #1a1e29}
+
+/* ---------- Main ---------- */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:#fff;border-bottom:1px solid #e5e7eb;padding:0 24px;display:flex;align-items:center;gap:30px}
+.topbar h1{font-size:18px;padding:15px 0}
+.tabs{display:flex;gap:24px}
+.tabs span{padding:18px 2px 16px;font-size:13.5px;color:#6b7280;border-bottom:2px solid transparent}
+.tabs span.on{color:#2563eb;border-color:#2563eb;font-weight:600}
+
+.toolbar{display:flex;align-items:center;gap:12px;padding:14px 24px 10px;flex-wrap:wrap}
+.pipe{background:#fff;border:1px solid #e5e7eb;border-radius:8px;padding:8px 14px;font-size:13px;display:flex;gap:10px;align-items:center;color:#111827}
+.pipe i{color:#9ca3af;font-style:normal;font-size:10px}
+.chip{background:#e8f0fe;color:#2563eb;font-size:12.5px;font-weight:600;border-radius:999px;padding:6px 13px}
+.search{margin-left:auto;position:relative}
+.search input{width:260px;border:1px solid #e5e7eb;border-radius:8px;padding:8px 12px 8px 32px;font-size:13px;background:#fff}
+.search input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.search svg{position:absolute;left:10px;top:9px;width:15px;height:15px;color:#9ca3af}
+.btn{border:0;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;padding:9px 16px}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:hover{background:#1d4ed8}
+.btn-ghost{background:#fff;border:1px solid #d1d5db;color:#374151}
+.btn-ghost:hover{background:#f9fafb}
+.btn-danger-link{background:none;color:#dc2626;padding:9px 4px}
+.btn-danger-link:hover{text-decoration:underline}
+
+/* ---------- Board ---------- */
+.board{flex:1;min-height:0;display:flex;gap:14px;padding:6px 24px 22px;overflow-x:auto;align-items:stretch}
+.col{width:282px;flex-shrink:0;background:#eef0f3;border-radius:12px;display:flex;flex-direction:column;max-height:100%}
+.col.drag-over{outline:2px dashed #2563eb;outline-offset:-2px}
+.col-head{padding:12px 14px 8px}
+.col-head .t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.col-head .m{font-size:11.5px;color:#6b7280;margin-top:3px}
+.col-body{padding:2px 10px 10px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1}
+.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 2px rgba(16,24,40,.07);cursor:grab;border:1px solid transparent}
+.card:hover{border-color:#c7d2fe;box-shadow:0 2px 8px rgba(16,24,40,.1)}
+.card:active{cursor:grabbing}
+.card .row1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card .nm{font-size:13.5px;font-weight:600;line-height:1.3}
+.avatar{width:26px;height:26px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.card .ph{font-size:12px;color:#6b7280;margin-top:3px;display:flex;align-items:center;gap:5px}
+.card .ph svg{width:11px;height:11px;color:#9ca3af;flex-shrink:0}
+.kv{display:flex;justify-content:space-between;font-size:12px;margin-top:9px}
+.kv .k{color:#9ca3af}
+.kv .v{font-weight:600}
+.kv + .kv{margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cchip{background:#f3f4f6;color:#374151;font-size:11px;border-radius:6px;padding:3px 8px}
+.cchip.sold{background:#dcfce7;color:#15803d;font-weight:600}
+.cchip.lost{background:#fee2e2;color:#b91c1c}
+.empty{border:1.5px dashed #d1d5db;border-radius:10px;color:#9ca3af;font-size:12px;text-align:center;padding:18px 8px}
+
+/* ---------- Modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(15,17,24,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
+.overlay[hidden]{display:none}
+.modal{background:#fff;border-radius:14px;width:760px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.m-head{padding:20px 24px 14px;border-bottom:1px solid #eef0f3;position:relative}
+.m-head h2{font-size:17px}
+.m-head p{font-size:12.5px;color:#6b7280;margin-top:3px}
+.x{position:absolute;right:14px;top:14px;border:0;background:none;font-size:17px;color:#6b7280;cursor:pointer;line-height:1;padding:6px}
+.x:hover{color:#111827}
+.m-body{padding:20px 24px;overflow-y:auto}
+.sec{font-size:13px;font-weight:700;margin:22px 0 10px}
+.sec:first-child{margin-top:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{margin-bottom:2px}
+.f label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:6px}
+.f label em{color:#dc2626;font-style:normal}
+.f input,.f select{width:100%;border:1.5px solid #e2e5ea;border-radius:8px;padding:9px 12px;font-size:13.5px;background:#fff;color:#111827;font-family:inherit}
+.f input:focus,.f select:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+#lostBlock{display:none;margin-top:14px}
+.modal.stage-lost #lostBlock{display:block}
+.won-hint{display:none;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:12.5px;border-radius:8px;padding:9px 12px;margin-bottom:12px;line-height:1.45}
+.modal.stage-won .won-hint{display:block}
+
+.car-row{background:#f8f9fb;border:1.5px solid #eceef2;border-radius:10px;padding:10px;margin-bottom:8px}
+.car-row.sold-on{border-color:#86efac;background:#f0fdf4}
+.car-grid{display:grid;grid-template-columns:1fr 1fr 92px 28px;gap:8px;align-items:center}
+.car-row input:not([type=checkbox]){width:100%;border:1.5px solid #e2e5ea;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-family:inherit}
+.car-row input:not([type=checkbox]):focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.rm{border:0;background:none;color:#9ca3af;font-size:15px;cursor:pointer;height:32px;border-radius:6px}
+.rm:hover{color:#dc2626;background:#fee2e2}
+.sold-line{display:none;margin-top:9px;align-items:center;gap:14px;flex-wrap:wrap}
+.modal.stage-won .sold-line{display:flex}
+.sold-line label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#374151;cursor:pointer}
+.sold-line input[type=checkbox]{width:16px;height:16px;accent-color:#10b981;cursor:pointer}
+.sold-price{display:none;max-width:190px}
+.car-row.sold-on .sold-price{display:block}
+.add-car{width:100%;border:1.5px dashed #c7cdd6;background:none;border-radius:10px;padding:11px;color:#2563eb;font-weight:600;font-size:13px;cursor:pointer}
+.add-car:hover{border-color:#2563eb;background:#f5f8ff}
+
+.m-foot{padding:14px 24px;border-top:1px solid #eef0f3;display:flex;gap:10px;align-items:center}
+.err{flex:1;text-align:left;color:#dc2626;font-size:12.5px}
+.err:empty{flex:1}
+
+/* ---------- Dashboard ---------- */
+[hidden]{display:none!important}
+.dash{flex:1;min-height:0;overflow-y:auto;padding:6px 24px 24px}
+.dash-filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.df label{display:block;font-size:11.5px;font-weight:600;color:#6b7280;margin-bottom:5px}
+.df select,.df input{border:1.5px solid #e2e5ea;border-radius:8px;padding:8px 10px;font-size:13px;background:#fff;font-family:inherit;min-width:140px}
+.df select:focus,.df input:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+.range{display:flex;align-items:center;gap:6px;color:#9ca3af}
+.range input{width:92px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px}
+.tile .tl{font-size:12px;color:#6b7280;font-weight:600}
+.tile .tv{font-size:24px;font-weight:700;margin-top:4px}
+.tile .ts{font-size:11.5px;color:#9ca3af;margin-top:2px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.dcard{background:#fff;border:1px solid #e5e7eb;border-radius:12px;display:flex;flex-direction:column;min-width:0}
+.dcard .dh{padding:13px 18px;border-bottom:1px solid #eef0f3;font-size:14px;font-weight:700}
+.dcard .db{padding:16px 18px}
+.donut-wrap{display:flex;align-items:center;gap:28px;justify-content:center;flex-wrap:wrap;padding:6px 0}
+.legend{display:flex;flex-direction:column;gap:9px}
+.legend .li{display:flex;align-items:center;gap:8px;font-size:13px;color:#374151}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.frow{position:relative;height:32px;background:#f3f4f6;border-radius:6px;margin-bottom:8px;overflow:hidden}
+.ffill{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.flab{position:absolute;left:10px;top:0;line-height:32px;font-size:12px;font-weight:600;color:#1f2937;white-space:nowrap}
+.crow{margin-bottom:12px}
+.crow .cl{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-bottom:4px}
+.crow .cl b{font-weight:600}
+.crow .cl span{color:#6b7280;white-space:nowrap}
+.crow .ct{height:8px;background:#f1f2f5;border-radius:4px;overflow:hidden}
+.crow .cf{height:100%;border-radius:4px}
+.dempty{color:#9ca3af;font-size:12.5px;text-align:center;padding:28px 8px}
+
+@media (max-width:900px){
+  .dash-grid{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  .sidebar{display:none}
+  .grid2{grid-template-columns:1fr}
+  .search input{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">LA</span> Lion Auto</div>
+    <div class="org"><b>Lion Auto LTD.</b><span>თბილისი, თბილისი</span></div>
+    <nav class="nav">
+      <a href="#" id="navDash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.3"/><path d="M15.5 14.8c2 .3 3.6 1.6 4.3 3.7"/></svg> Contacts</a>
+      <a href="#" class="active" id="navBoard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="4" width="4.6" height="16" rx="1.2"/><rect x="9.7" y="4" width="4.6" height="11" rx="1.2"/><rect x="15.9" y="4" width="4.6" height="7.5" rx="1.2"/></svg> Opportunities</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H9.5l-5 4z"/></svg> Conversations</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13 2.5 4.5 13.5h6l-1 8L18 10.5h-6z"/></svg> Automation</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 20V11"/><path d="M11 20V4"/><path d="M17 20v-6"/><path d="M21 20H3"/></svg> Reports</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#0e1118"/><circle cx="15" cy="12" r="2.2" fill="#0e1118"/><circle cx="8" cy="17" r="2.2" fill="#0e1118"/></svg> Settings</a>
+    </nav>
+    <div class="side-foot">სატესტო ვერსია · v0.1</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Opportunities</h1>
+      <div class="tabs" id="topTabs"><span class="on">Opportunities</span><span>Forecast</span><span>Pipelines</span><span>Bulk Actions</span></div>
+    </header>
+
+    <div class="toolbar" id="boardToolbar">
+      <div class="pipe">1. Lion Auto — ავტო <i>▾</i></div>
+      <div class="chip" id="countChip">0 ლიდი</div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
+        <input id="searchInput" placeholder="ძებნა: სახელი, ტელეფონი, მანქანა...">
+      </div>
+      <button class="btn btn-primary" id="createBtn">+ Create lead</button>
+    </div>
+
+    <div class="board" id="board"></div>
+
+    <div class="dash" id="dash" hidden>
+      <div class="dash-filters">
+        <div class="df"><label>ბიუჯეტი ($)</label><div class="range"><input id="dfMin" type="number" min="0" placeholder="დან"><span>—</span><input id="dfMax" type="number" min="0" placeholder="მდე"></div></div>
+        <div class="df"><label>ბრენდი</label><select id="dfMake"></select></div>
+        <div class="df"><label>მოდელი / სერია</label><select id="dfModel"></select></div>
+        <div class="df"><label>წელი</label><select id="dfYear"></select></div>
+        <button class="btn btn-ghost" id="dfReset">გასუფთავება</button>
+      </div>
+      <div class="tiles" id="dTiles"></div>
+      <div class="dash-grid">
+        <div class="dcard"><div class="dh">Opportunity Status</div><div class="db"><div class="donut-wrap" id="dStatus"></div></div></div>
+        <div class="dcard"><div class="dh">Car Report — ყველაზე გაყიდვადი</div><div class="db" id="dSold"></div></div>
+        <div class="dcard"><div class="dh">Funnel — ლიდები სტეიჯებად</div><div class="db" id="dFunnel"></div></div>
+        <div class="dcard"><div class="dh">მოთხოვნადი მანქანები — ინტერესი ლიდებზე</div><div class="db" id="dInterest"></div></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="modal" id="modal">
+    <div class="m-head">
+      <h2 id="mTitle">ახალი ლიდი</h2>
+      <p>შეავსე დეტალები და დაამატე მანქანები, რომლებსაც კლიენტი განიხილავს</p>
+      <button class="x" id="xBtn" title="დახურვა">✕</button>
+    </div>
+    <div class="m-body">
+      <div class="sec">საკონტაქტო ინფორმაცია</div>
+      <div class="grid2">
+        <div class="f"><label>Lead Name <em>*</em></label><input id="fName" placeholder="სახელი და გვარი"></div>
+        <div class="f"><label>Phone Number</label><input id="fPhone" type="tel" placeholder="+995 5XX XX XX XX"></div>
+      </div>
+
+      <div class="sec">ლიდის დეტალები</div>
+      <div class="grid2" style="margin-bottom:14px">
+        <div class="f"><label>Stage</label><select id="fStage"></select></div>
+        <div class="f"><label>Source</label><select id="fSource"></select></div>
+      </div>
+      <div class="grid2">
+        <div class="f"><label>Min budget ($)</label><input id="fMin" type="number" min="0" placeholder="5000"></div>
+        <div class="f"><label>Max budget ($)</label><input id="fMax" type="number" min="0" placeholder="7000"></div>
+      </div>
+      <div class="f" id="lostBlock"><label>წაგების მიზეზი <em>*</em></label><select id="fLost"></select></div>
+
+      <div class="sec">მანქანის მონაცემები</div>
+      <div class="won-hint">Won სტატუსისთვის მონიშნე, რომელი მანქანა (ან მანქანები) გაიყიდა ამ ლიდზე და მიუთითე გაყიდვის ფასი.</div>
+      <div id="carRows"></div>
+      <button class="add-car" id="addCarBtn">+ მანქანის დამატება</button>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-danger-link" id="delBtn">წაშლა</button>
+      <div class="err" id="errBox"></div>
+      <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+var STAGES = [
+  { key: 'new',        label: 'ახალი',                  color: '#3b82f6' },
+  { key: 'todo',       label: 'დასამუშავებელი',          color: '#8b5cf6' },
+  { key: 'inactive',   label: 'არა აქტიური',             color: '#94a3b8' },
+  { key: 'processing', label: 'დამუშავების პროცესში',    color: '#f59e0b' },
+  { key: 'lost',       label: 'Lost',                   color: '#ef4444' },
+  { key: 'won',        label: 'Won',                    color: '#10b981' }
+];
+
+var LOST_REASONS = ['არასაკმარისი ბიუჯეტი', 'არ უნდოდა მანქანა', 'დროებით შეჩერებული'];
+
+var SOURCES = ['Facebook lead', 'Instagram lead', 'WhatsApp', 'Website lead', 'თანამშრომლის რეკომენდაცია', 'თანამშრომელი', 'My auto'];
+
+var leads = [
+  { id: 1, name: 'გიორგი ბერიძე', phone: '+995 555 11 22 33', stage: 'new', budgetMin: 6000, budgetMax: 8000, lostReason: null,
+    cars: [{ id: 1, make: 'Toyota', model: 'Camry', year: 2018, sold: false, soldPrice: null }] },
+  { id: 2, name: 'ნინო კაპანაძე', phone: '+995 599 44 55 66', stage: 'new', budgetMin: 4000, budgetMax: 5500, lostReason: null,
+    cars: [{ id: 2, make: 'Hyundai', model: 'Elantra', year: 2017, sold: false, soldPrice: null },
+           { id: 3, make: 'Kia', model: 'Forte', year: 2018, sold: false, soldPrice: null }] },
+  { id: 3, name: 'ლევან წიკლაური', phone: '+995 577 23 45 67', stage: 'todo', budgetMin: 9000, budgetMax: 12000, lostReason: null,
+    cars: [{ id: 4, make: 'Toyota', model: 'RAV4', year: 2019, sold: false, soldPrice: null },
+           { id: 5, make: 'Honda', model: 'CR-V', year: 2018, sold: false, soldPrice: null }] },
+  { id: 4, name: 'თამარ გელაშვილი', phone: '+995 591 88 77 66', stage: 'todo', budgetMin: 3000, budgetMax: 4500, lostReason: null,
+    cars: [{ id: 6, make: 'Chevrolet', model: 'Cruze', year: 2016, sold: false, soldPrice: null }] },
+  { id: 5, name: 'დავით მაისურაძე', phone: '+995 555 90 80 70', stage: 'inactive', budgetMin: 7000, budgetMax: 9000, lostReason: null,
+    cars: [{ id: 7, make: 'Ford', model: 'Fusion', year: 2017, sold: false, soldPrice: null }] },
+  { id: 6, name: 'ანა ხუციშვილი', phone: '+995 598 12 13 14', stage: 'inactive', budgetMin: 5500, budgetMax: 6500, lostReason: null,
+    cars: [{ id: 8, make: 'Toyota', model: 'Prius', year: 2017, sold: false, soldPrice: null }] },
+  { id: 7, name: 'ირაკლი ჩხეიძე', phone: '+995 577 55 44 33', stage: 'processing', budgetMin: 10000, budgetMax: 15000, lostReason: null,
+    cars: [{ id: 9, make: 'Lexus', model: 'NX', year: 2018, sold: false, soldPrice: null },
+           { id: 10, make: 'Toyota', model: 'RAV4', year: 2020, sold: false, soldPrice: null }] },
+  { id: 8, name: 'სალომე ჯაფარიძე', phone: '+995 593 20 30 40', stage: 'processing', budgetMin: 6500, budgetMax: 8000, lostReason: null,
+    cars: [{ id: 11, make: 'Subaru', model: 'Forester', year: 2018, sold: false, soldPrice: null }] },
+  { id: 9, name: 'ზურაბ ლომიძე', phone: '+995 551 67 89 01', stage: 'processing', budgetMin: 4500, budgetMax: 6000, lostReason: null,
+    cars: [{ id: 12, make: 'Hyundai', model: 'Sonata', year: 2018, sold: false, soldPrice: null }] },
+  { id: 10, name: 'მარიამ კვარაცხელია', phone: '+995 595 11 22 00', stage: 'lost', budgetMin: 5000, budgetMax: 7000, lostReason: 'არ უნდოდა მანქანა',
+    cars: [{ id: 13, make: 'Toyota', model: 'Corolla', year: 2019, sold: false, soldPrice: null }] },
+  { id: 11, name: 'გია ნოზაძე', phone: '+995 568 33 22 11', stage: 'lost', budgetMin: 3500, budgetMax: 5000, lostReason: 'არასაკმარისი ბიუჯეტი',
+    cars: [{ id: 14, make: 'Nissan', model: 'Sentra', year: 2017, sold: false, soldPrice: null }] },
+  { id: 12, name: 'ლაშა გოგიჩაიშვილი', phone: '+995 555 77 88 99', stage: 'won', budgetMin: 8000, budgetMax: 10000, lostReason: null,
+    cars: [{ id: 15, make: 'Toyota', model: 'Camry', year: 2020, sold: true, soldPrice: 9300 },
+           { id: 16, make: 'Honda', model: 'Accord', year: 2019, sold: false, soldPrice: null }] },
+  { id: 13, name: 'ეკა მესხი', phone: '+995 579 10 20 30', stage: 'won', budgetMin: 5000, budgetMax: 6500, lostReason: null,
+    cars: [{ id: 17, make: 'Hyundai', model: 'Tucson', year: 2017, sold: true, soldPrice: 6200 }] }
+];
+
+var SEED_SOURCES = { 1: 'Facebook lead', 2: 'Instagram lead', 3: 'Website lead', 4: 'WhatsApp', 5: 'Facebook lead', 6: 'My auto', 7: 'თანამშრომლის რეკომენდაცია', 8: 'Facebook lead', 9: 'Website lead', 10: 'Instagram lead', 11: 'WhatsApp', 12: 'თანამშრომელი', 13: 'My auto' };
+leads.forEach(function (l) { l.source = SEED_SOURCES[l.id] || null; });
+
+var nextLeadId = 14;
+var nextCarId = 50;
+var editingId = null;
+var workingCars = [];
+var filter = '';
+
+/* ---------- helpers ---------- */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function money(n) {
+  if (n == null || n === '' || isNaN(n)) return '';
+  return '$' + Number(n).toLocaleString('en-US');
+}
+function budgetText(l) {
+  if (l.budgetMin != null && l.budgetMax != null) return money(l.budgetMin) + ' – ' + money(l.budgetMax);
+  if (l.budgetMax != null) return '≤ ' + money(l.budgetMax);
+  if (l.budgetMin != null) return '≥ ' + money(l.budgetMin);
+  return '—';
+}
+var AV_COLORS = ['#2563eb', '#7c3aed', '#db2777', '#ea580c', '#0d9488', '#4f46e5', '#16a34a'];
+function avColor(name) {
+  var h = 0;
+  for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return AV_COLORS[h % AV_COLORS.length];
+}
+function initials(name) {
+  var p = name.trim().split(/\s+/);
+  return ((p[0] || '').charAt(0) + (p[1] || '').charAt(0)).toUpperCase();
+}
+function carName(c) {
+  var nm = [c.make, c.model].filter(Boolean).join(' ');
+  if (c.year) nm += " '" + String(c.year).slice(-2);
+  return nm || 'მანქანა';
+}
+function matchesFilter(l) {
+  if (!filter) return true;
+  var hay = (l.name + ' ' + (l.phone || '') + ' ' + (l.source || '') + ' ' + l.cars.map(function (c) { return c.make + ' ' + c.model; }).join(' ')).toLowerCase();
+  return hay.indexOf(filter) !== -1;
+}
+
+/* ---------- board ---------- */
+var boardEl = document.getElementById('board');
+var countChip = document.getElementById('countChip');
+
+function cardHtml(l) {
+  var chips = l.cars.map(function (c) {
+    if (l.stage === 'won' && c.sold) {
+      return '<span class="cchip sold">✓ ' + esc(carName(c)) + (c.soldPrice ? ' · ' + money(c.soldPrice) : '') + '</span>';
+    }
+    return '<span class="cchip">' + esc(carName(c)) + '</span>';
+  }).join('');
+  if (l.stage === 'lost' && l.lostReason) {
+    chips += '<span class="cchip lost">' + esc(l.lostReason) + '</span>';
+  }
+  return '<div class="card" draggable="true" data-id="' + l.id + '">' +
+    '<div class="row1"><div class="nm">' + esc(l.name) + '</div>' +
+    '<div class="avatar" style="background:' + avColor(l.name) + '">' + esc(initials(l.name)) + '</div></div>' +
+    (l.phone ? '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h3l1.5 4-2 1.5a12 12 0 0 0 6 6L15 13.5 19 15v3a1.5 1.5 0 0 1-1.6 1.5C9.8 19 5 14.2 4.5 6.6A1.5 1.5 0 0 1 5 4z"/></svg>' + esc(l.phone) + '</div>' : '') +
+    '<div class="kv"><span class="k">Source:</span><span class="v">' + esc(l.source || '—') + '</span></div>' +
+    '<div class="kv"><span class="k">ბიუჯეტი:</span><span class="v">' + budgetText(l) + '</span></div>' +
+    (chips ? '<div class="chips">' + chips + '</div>' : '') +
+    '</div>';
+}
+
+function render() {
+  var html = '';
+  STAGES.forEach(function (s) {
+    var inStage = leads.filter(function (l) { return l.stage === s.key && matchesFilter(l); });
+    var meta = inStage.length + ' ლიდი';
+    if (s.key === 'won') {
+      var sum = 0;
+      inStage.forEach(function (l) {
+        l.cars.forEach(function (c) { if (c.sold && c.soldPrice) sum += Number(c.soldPrice); });
+      });
+      if (sum) meta += ' · ჯამი ' + money(sum);
+    }
+    html += '<div class="col" data-stage="' + s.key + '">' +
+      '<div class="col-head"><div class="t"><span class="dot" style="background:' + s.color + '"></span>' + esc(s.label) + '</div>' +
+      '<div class="m">' + meta + '</div></div>' +
+      '<div class="col-body">' +
+      (inStage.length ? inStage.map(cardHtml).join('') : '<div class="empty">ცარიელია</div>') +
+      '</div></div>';
+  });
+  boardEl.innerHTML = html;
+  countChip.textContent = leads.length + ' ლიდი';
+}
+
+/* ---------- modal ---------- */
+var overlay = document.getElementById('overlay');
+var modal = document.getElementById('modal');
+var mTitle = document.getElementById('mTitle');
+var fName = document.getElementById('fName');
+var fPhone = document.getElementById('fPhone');
+var fStage = document.getElementById('fStage');
+var fSource = document.getElementById('fSource');
+var fMin = document.getElementById('fMin');
+var fMax = document.getElementById('fMax');
+var fLost = document.getElementById('fLost');
+var carRowsEl = document.getElementById('carRows');
+var errBox = document.getElementById('errBox');
+var delBtn = document.getElementById('delBtn');
+var saveBtn = document.getElementById('saveBtn');
+
+fStage.innerHTML = STAGES.map(function (s) { return '<option value="' + s.key + '">' + esc(s.label) + '</option>'; }).join('');
+fLost.innerHTML = '<option value="">— აირჩიე მიზეზი —</option>' + LOST_REASONS.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('');
+fSource.innerHTML = '<option value="">— აირჩიე წყარო —</option>' + SOURCES.map(function (s) { return '<option>' + esc(s) + '</option>'; }).join('');
+
+function emptyCar() {
+  return { id: nextCarId++, make: '', model: '', year: '', sold: false, soldPrice: '' };
+}
+
+function carRowHtml(c) {
+  return '<div class="car-row' + (c.sold ? ' sold-on' : '') + '" data-cid="' + c.id + '">' +
+    '<div class="car-grid">' +
+    '<input data-f="make" placeholder="მარკა (Toyota)" value="' + esc(c.make) + '">' +
+    '<input data-f="model" placeholder="მოდელი (Camry)" value="' + esc(c.model) + '">' +
+    '<input data-f="year" type="number" min="1990" max="2026" placeholder="წელი" value="' + esc(c.year == null ? '' : c.year) + '">' +
+    '<button class="rm" title="მანქანის წაშლა">✕</button>' +
+    '</div>' +
+    '<div class="sold-line">' +
+    '<label><input type="checkbox" data-f="sold"' + (c.sold ? ' checked' : '') + '> გაიყიდა</label>' +
+    '<input class="sold-price" data-f="soldPrice" type="number" min="0" placeholder="გაყიდვის ფასი ($)" value="' + esc(c.soldPrice == null ? '' : c.soldPrice) + '">' +
+    '</div></div>';
+}
+
+function renderCarRows() {
+  carRowsEl.innerHTML = workingCars.map(carRowHtml).join('');
+}
+
+function setErr(msg) {
+  errBox.textContent = msg || '';
+}
+
+function updateStageUI() {
+  STAGES.forEach(function (s) { modal.classList.remove('stage-' + s.key); });
+  modal.classList.add('stage-' + fStage.value);
+  setErr('');
+}
+
+function openModal(lead, presetStage) {
+  editingId = lead ? lead.id : null;
+  fName.value = lead ? lead.name : '';
+  fPhone.value = lead ? (lead.phone || '') : '';
+  fStage.value = presetStage || (lead ? lead.stage : 'new');
+  fMin.value = lead && lead.budgetMin != null ? lead.budgetMin : '';
+  fMax.value = lead && lead.budgetMax != null ? lead.budgetMax : '';
+  fLost.value = lead && lead.lostReason ? lead.lostReason : '';
+  fSource.value = lead && lead.source ? lead.source : '';
+  workingCars = lead ? lead.cars.map(function (c) { return Object.assign({}, c); }) : [emptyCar()];
+  if (!workingCars.length) workingCars = [emptyCar()];
+  renderCarRows();
+  mTitle.textContent = lead ? 'ლიდის რედაქტირება' : 'ახალი ლიდი';
+  saveBtn.textContent = lead ? 'Save' : 'Create';
+  delBtn.style.display = lead ? 'inline-block' : 'none';
+  setErr('');
+  updateStageUI();
+  overlay.hidden = false;
+  fName.focus();
+}
+
+function closeModal() {
+  overlay.hidden = true;
+  editingId = null;
+}
+
+function numOrNull(v) {
+  v = String(v).trim();
+  if (v === '') return null;
+  var n = Number(v);
+  return isNaN(n) ? null : n;
+}
+
+function saveLead() {
+  var name = fName.value.trim();
+  if (!name) { setErr('შეიყვანე ლიდის სახელი'); fName.focus(); return; }
+
+  var min = numOrNull(fMin.value);
+  var max = numOrNull(fMax.value);
+  if (min != null && max != null && min > max) { setErr('Min ბიუჯეტი Max-ზე მეტია'); return; }
+
+  var stage = fStage.value;
+
+  var cars = workingCars
+    .filter(function (c) { return String(c.make).trim() || String(c.model).trim() || String(c.year).trim(); })
+    .map(function (c) {
+      return {
+        id: c.id,
+        make: String(c.make).trim(),
+        model: String(c.model).trim(),
+        year: numOrNull(c.year),
+        sold: stage === 'won' ? !!c.sold : false,
+        soldPrice: stage === 'won' && c.sold ? numOrNull(c.soldPrice) : null
+      };
+    });
+
+  if (stage === 'won') {
+    var soldCount = cars.filter(function (c) { return c.sold; }).length;
+    if (!soldCount) { setErr('Won სტატუსისთვის მონიშნე მინიმუმ ერთი გაყიდული მანქანა'); return; }
+  }
+
+  var lostReason = null;
+  if (stage === 'lost') {
+    lostReason = fLost.value;
+    if (!lostReason) { setErr('მიუთითე წაგების მიზეზი'); return; }
+  }
+
+  var data = { name: name, phone: fPhone.value.trim(), source: fSource.value || null, stage: stage, budgetMin: min, budgetMax: max, lostReason: lostReason, cars: cars };
+
+  if (editingId != null) {
+    var lead = leads.find(function (l) { return l.id === editingId; });
+    if (lead) Object.assign(lead, data);
+  } else {
+    data.id = nextLeadId++;
+    leads.push(data);
+  }
+  closeModal();
+  render();
+}
+
+/* ---------- events ---------- */
+document.getElementById('createBtn').addEventListener('click', function () { openModal(null); });
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('xBtn').addEventListener('click', closeModal);
+saveBtn.addEventListener('click', saveLead);
+fStage.addEventListener('change', updateStageUI);
+
+delBtn.addEventListener('click', function () {
+  if (editingId == null) return;
+  if (confirm('ნამდვილად წავშალო ეს ლიდი?')) {
+    leads = leads.filter(function (l) { return l.id !== editingId; });
+    closeModal();
+    render();
+  }
+});
+
+document.getElementById('addCarBtn').addEventListener('click', function () {
+  workingCars.push(emptyCar());
+  renderCarRows();
+  var rows = carRowsEl.querySelectorAll('.car-row');
+  var last = rows[rows.length - 1];
+  if (last) last.querySelector('input').focus();
+});
+
+carRowsEl.addEventListener('input', function (e) {
+  var row = e.target.closest('.car-row');
+  if (!row) return;
+  var car = workingCars.find(function (c) { return String(c.id) === row.dataset.cid; });
+  if (!car) return;
+  var f = e.target.dataset.f;
+  if (f === 'make' || f === 'model' || f === 'year' || f === 'soldPrice') car[f] = e.target.value;
+});
+
+carRowsEl.addEventListener('change', function (e) {
+  if (e.target.dataset.f !== 'sold') return;
+  var row = e.target.closest('.car-row');
+  var car = workingCars.find(function (c) { return String(c.id) === row.dataset.cid; });
+  if (!car) return;
+  car.sold = e.target.checked;
+  row.classList.toggle('sold-on', car.sold);
+  setErr('');
+});
+
+carRowsEl.addEventListener('click', function (e) {
+  if (!e.target.classList.contains('rm')) return;
+  var row = e.target.closest('.car-row');
+  workingCars = workingCars.filter(function (c) { return String(c.id) !== row.dataset.cid; });
+  renderCarRows();
+});
+
+overlay.addEventListener('mousedown', function (e) {
+  if (e.target === overlay) closeModal();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !overlay.hidden) closeModal();
+});
+
+document.getElementById('searchInput').addEventListener('input', function (e) {
+  filter = e.target.value.trim().toLowerCase();
+  render();
+});
+
+/* card click -> edit */
+boardEl.addEventListener('click', function (e) {
+  var card = e.target.closest('.card');
+  if (!card) return;
+  var lead = leads.find(function (l) { return l.id === Number(card.dataset.id); });
+  if (lead) openModal(lead);
+});
+
+/* ---------- drag & drop ---------- */
+var dragging = false;
+
+function clearDragOver() {
+  document.querySelectorAll('.col.drag-over').forEach(function (c) { c.classList.remove('drag-over'); });
+}
+
+boardEl.addEventListener('dragstart', function (e) {
+  var card = e.target.closest('.card');
+  if (!card) return;
+  dragging = true;
+  e.dataTransfer.setData('text/plain', card.dataset.id);
+  e.dataTransfer.effectAllowed = 'move';
+});
+
+boardEl.addEventListener('dragover', function (e) {
+  var col = e.target.closest('.col');
+  if (!col) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  if (!col.classList.contains('drag-over')) { clearDragOver(); col.classList.add('drag-over'); }
+});
+
+boardEl.addEventListener('drop', function (e) {
+  var col = e.target.closest('.col');
+  clearDragOver();
+  if (!col) return;
+  e.preventDefault();
+  var id = Number(e.dataTransfer.getData('text/plain'));
+  var lead = leads.find(function (l) { return l.id === id; });
+  if (!lead) return;
+  var target = col.dataset.stage;
+  if (target === lead.stage) return;
+  if (target === 'won' || target === 'lost') {
+    openModal(lead, target);
+  } else {
+    lead.stage = target;
+    render();
+  }
+});
+
+boardEl.addEventListener('dragend', function () {
+  dragging = false;
+  clearDragOver();
+});
+
+/* ---------- dashboard ---------- */
+var dashEl = document.getElementById('dash');
+var boardToolbar = document.getElementById('boardToolbar');
+var pageTitle = document.getElementById('pageTitle');
+var topTabs = document.getElementById('topTabs');
+var navDash = document.getElementById('navDash');
+var navBoard = document.getElementById('navBoard');
+var dTiles = document.getElementById('dTiles');
+var dStatus = document.getElementById('dStatus');
+var dSold = document.getElementById('dSold');
+var dFunnel = document.getElementById('dFunnel');
+var dInterest = document.getElementById('dInterest');
+var dfMin = document.getElementById('dfMin');
+var dfMax = document.getElementById('dfMax');
+var dfMake = document.getElementById('dfMake');
+var dfModel = document.getElementById('dfModel');
+var dfYear = document.getElementById('dfYear');
+
+var dashFilters = { bMin: null, bMax: null, make: '', model: '', year: '' };
+
+function setView(v) {
+  var dash = v === 'dash';
+  dashEl.hidden = !dash;
+  boardEl.hidden = dash;
+  boardToolbar.hidden = dash;
+  topTabs.hidden = dash;
+  pageTitle.textContent = dash ? 'Dashboard' : 'Opportunities';
+  navDash.classList.toggle('active', dash);
+  navBoard.classList.toggle('active', !dash);
+  if (dash) { populateDashFilters(); renderDash(); }
+}
+navDash.addEventListener('click', function (e) { e.preventDefault(); setView('dash'); });
+navBoard.addEventListener('click', function (e) { e.preventDefault(); setView('board'); });
+
+function fillSelect(sel, opts, allLabel, val) {
+  sel.innerHTML = '<option value="">' + allLabel + '</option>' + opts.map(function (o) {
+    return '<option' + (String(o) === String(val) ? ' selected' : '') + '>' + esc(o) + '</option>';
+  }).join('');
+}
+
+function populateDashFilters() {
+  var makes = [], models = [], years = [];
+  leads.forEach(function (l) {
+    l.cars.forEach(function (c) {
+      if (c.make) makes.push(c.make);
+      if ((!dashFilters.make || c.make === dashFilters.make) && c.model) models.push(c.model);
+      if (c.year != null && c.year !== '') years.push(Number(c.year));
+    });
+  });
+  makes = Array.from(new Set(makes)).sort();
+  models = Array.from(new Set(models)).sort();
+  years = Array.from(new Set(years)).sort(function (a, b) { return b - a; });
+  if (dashFilters.model && models.indexOf(dashFilters.model) === -1) dashFilters.model = '';
+  fillSelect(dfMake, makes, 'ყველა ბრენდი', dashFilters.make);
+  fillSelect(dfModel, models, 'ყველა მოდელი', dashFilters.model);
+  fillSelect(dfYear, years, 'ყველა წელი', dashFilters.year);
+}
+
+function carMatchesDash(c) {
+  if (dashFilters.make && c.make !== dashFilters.make) return false;
+  if (dashFilters.model && c.model !== dashFilters.model) return false;
+  if (dashFilters.year && String(c.year) !== String(dashFilters.year)) return false;
+  return true;
+}
+
+function leadMatchesDash(l) {
+  if (dashFilters.bMin != null || dashFilters.bMax != null) {
+    if (l.budgetMin == null && l.budgetMax == null) return false;
+    var lo = l.budgetMin != null ? l.budgetMin : 0;
+    var hi = l.budgetMax != null ? l.budgetMax : Infinity;
+    var flo = dashFilters.bMin != null ? dashFilters.bMin : 0;
+    var fhi = dashFilters.bMax != null ? dashFilters.bMax : Infinity;
+    if (hi < flo || lo > fhi) return false;
+  }
+  if (dashFilters.make || dashFilters.model || dashFilters.year) {
+    if (!l.cars.some(carMatchesDash)) return false;
+  }
+  return true;
+}
+
+function groupCars(list, soldOnly) {
+  var map = {};
+  list.forEach(function (l) {
+    l.cars.forEach(function (c) {
+      if (!carMatchesDash(c)) return;
+      if (soldOnly && !(l.stage === 'won' && c.sold)) return;
+      var key = ((c.make || '') + ' ' + (c.model || '')).trim() || 'უცნობი';
+      if (!map[key]) map[key] = { name: key, count: 0, revenue: 0 };
+      map[key].count++;
+      if (soldOnly && c.soldPrice) map[key].revenue += Number(c.soldPrice);
+    });
+  });
+  return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return b.count - a.count || b.revenue - a.revenue; });
+}
+
+function donutSvg(segs, centerNum, centerLab) {
+  var total = 0;
+  segs.forEach(function (s) { total += s.value; });
+  var r = 62, C = 2 * Math.PI * r, off = 0, parts = '';
+  if (!total) {
+    parts = '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="#eef0f3" stroke-width="20"/>';
+  } else {
+    segs.forEach(function (s) {
+      if (!s.value) return;
+      var len = s.value / total * C;
+      parts += '<circle cx="80" cy="80" r="' + r + '" fill="none" stroke="' + s.color + '" stroke-width="20" stroke-dasharray="' + len + ' ' + (C - len) + '" stroke-dashoffset="' + (-off) + '" transform="rotate(-90 80 80)"/>';
+      off += len;
+    });
+  }
+  return '<svg width="160" height="160" viewBox="0 0 160 160">' + parts +
+    '<text x="80" y="78" text-anchor="middle" font-size="26" font-weight="700" fill="#111827">' + centerNum + '</text>' +
+    '<text x="80" y="98" text-anchor="middle" font-size="11" fill="#9ca3af">' + esc(centerLab) + '</text></svg>';
+}
+
+function tileHtml(t, v, s) {
+  return '<div class="tile"><div class="tl">' + t + '</div><div class="tv">' + v + '</div>' + (s ? '<div class="ts">' + s + '</div>' : '') + '</div>';
+}
+
+function rankRows(items, color, unitWord) {
+  if (!items.length) return '<div class="dempty">ამ ფილტრებით მონაცემები არ არის</div>';
+  var max = items[0].count || 1;
+  return items.map(function (it) {
+    return '<div class="crow"><div class="cl"><b>' + esc(it.name) + '</b><span>' + it.count + ' ' + unitWord + (it.revenue ? ' · ' + money(it.revenue) : '') + '</span></div>' +
+      '<div class="ct"><div class="cf" style="width:' + Math.max(6, Math.round(it.count / max * 100)) + '%;background:' + color + '"></div></div></div>';
+  }).join('');
+}
+
+function renderDash() {
+  var fl = leads.filter(leadMatchesDash);
+  var wonL = fl.filter(function (l) { return l.stage === 'won'; });
+  var lostL = fl.filter(function (l) { return l.stage === 'lost'; });
+  var openN = fl.length - wonL.length - lostL.length;
+
+  var revenue = 0;
+  wonL.forEach(function (l) {
+    l.cars.forEach(function (c) { if (c.sold && c.soldPrice && carMatchesDash(c)) revenue += Number(c.soldPrice); });
+  });
+
+  var closed = wonL.length + lostL.length;
+  var conv = closed ? Math.round(wonL.length / closed * 100) + '%' : '—';
+
+  dTiles.innerHTML =
+    tileHtml('სულ ლიდი', fl.length, '') +
+    tileHtml('Won', wonL.length, 'კონვერსია: ' + conv) +
+    tileHtml('Lost', lostL.length, '') +
+    tileHtml('გაყიდვების ჯამი', revenue ? money(revenue) : '$0', '');
+
+  var segs = [
+    { value: openN, color: '#60a5fa', label: 'Open' },
+    { value: wonL.length, color: '#10b981', label: 'Won' },
+    { value: lostL.length, color: '#ef4444', label: 'Lost' }
+  ];
+  dStatus.innerHTML = donutSvg(segs, fl.length, 'ლიდი') +
+    '<div class="legend">' + segs.map(function (s) {
+      return '<div class="li"><span class="sw" style="background:' + s.color + '"></span>' + s.label + ' — ' + s.value + '</div>';
+    }).join('') + '</div>';
+
+  var counts = STAGES.map(function (s) {
+    return { s: s, n: fl.filter(function (l) { return l.stage === s.key; }).length };
+  });
+  var maxN = 1;
+  counts.forEach(function (c) { if (c.n > maxN) maxN = c.n; });
+  dFunnel.innerHTML = counts.map(function (c) {
+    var w = Math.round(c.n / maxN * 100);
+    return '<div class="frow"><div class="ffill" style="width:' + w + '%;background:' + c.s.color + '"></div><div class="flab">' + esc(c.s.label) + ' · ' + c.n + '</div></div>';
+  }).join('');
+
+  dSold.innerHTML = rankRows(groupCars(fl, true), '#10b981', 'ც');
+  dInterest.innerHTML = rankRows(groupCars(fl, false), '#60a5fa', 'ინტერესი');
+}
+
+function readBudgetFilters() {
+  dashFilters.bMin = numOrNull(dfMin.value);
+  dashFilters.bMax = numOrNull(dfMax.value);
+  renderDash();
+}
+dfMin.addEventListener('input', readBudgetFilters);
+dfMax.addEventListener('input', readBudgetFilters);
+dfMake.addEventListener('change', function () {
+  dashFilters.make = dfMake.value;
+  dashFilters.model = '';
+  populateDashFilters();
+  renderDash();
+});
+dfModel.addEventListener('change', function () { dashFilters.model = dfModel.value; renderDash(); });
+dfYear.addEventListener('change', function () { dashFilters.year = dfYear.value; renderDash(); });
+document.getElementById('dfReset').addEventListener('click', function () {
+  dfMin.value = ''; dfMax.value = '';
+  dashFilters = { bMin: null, bMax: null, make: '', model: '', year: '' };
+  populateDashFilters();
+  renderDash();
+});
+
+render();
+</script>
+</body>
+</html>
